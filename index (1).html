@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AP CSA Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school tool, built with the restraint of a first-party Apple app
+   IDEA an iPadOS app: frosted toolbar, source-list sidebar of class days, grouped inset cards
+   PICTURE the day sheet: checklist ring, topic cards with confidence sliders, a Mac-window code editor
+   COLOUR system grouped grey ground, white cards, school maroon as the single tint, gold for today
+   TYPE SF Pro where available, Inter elsewhere; SF Mono / JetBrains Mono for code
+   LAYOUT laptop: 272px sidebar + 820px sheet; phone: toolbar, calendar-style date strip, sheet */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f2f2f7,#2c2c2e);--label:light-dark(#1d1d1f,#f5f5f7);--label2:light-dark(#6e6e73,#98989d);--label3:light-dark(#aeaeb2,#636366);--sep:light-dark(rgba(60,60,67,.14),rgba(84,84,88,.5));--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--fill2:light-dark(#e5e5ea,#3a3a3c);--segSel:light-dark(#fff,#636366);--tint:light-dark(#8a1538,#ff7d98);--tintBtn:light-dark(#8a1538,#b8274f);--tintFill:light-dark(rgba(138,21,56,.09),rgba(255,125,152,.15));--gold:#ffb300;--green:light-dark(#248a3d,#30d158);--red:light-dark(#d70015,#ff453a);--orange:light-dark(#b25000,#ff9f0a);--codeBg:light-dark(#1e1e22,#121214);--codeInk:#f2f2f7;--shadow:light-dark(0 1px 2px rgba(0,0,0,.04),0 0 transparent);--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--label);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+h1,h2,h3,p{margin:0}
+a{color:var(--tint);text-decoration:none}
+button{font:inherit;color:inherit}
+code,.mono{font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;font-size:.88em}
+p code,li code,.ptext code{background:var(--fill);padding:1px 6px;border-radius:6px}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--tint) 55%,transparent);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* toolbar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--sep)}
+.barin{max-width:1180px;margin:0 auto;height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;white-space:nowrap}
+.appicon{width:30px;height:30px;border-radius:8px;background:linear-gradient(160deg,#a51d45,#6a0f2a);color:#fff;display:grid;place-items:center;font:600 13px "SF Mono",ui-monospace,"JetBrains Mono",monospace;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.15)}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--label2);line-height:1.2}
+.barr{justify-self:end}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;font-size:13px;font-weight:500;padding:6px 16px;border-radius:7px;cursor:pointer;white-space:nowrap;min-height:30px;transition:background .2s}
+.seg button[aria-pressed=true]{background:var(--segSel);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:980px;padding:8px 16px;min-height:36px;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .12s ease,filter .15s ease,background .15s}
+.btn:active{transform:scale(.96)}
+.btn svg{width:15px;height:15px;flex:0 0 auto}
+.btn.fill{background:var(--tintBtn);color:#fff}
+.btn.fill:hover{filter:brightness(1.1)}
+.btn.tinted{background:var(--tintFill);color:var(--tint)}
+.btn.gray{background:var(--fill);color:var(--label)}
+.btn.gray:hover,.btn.tinted:hover{filter:brightness(.97)}
+.btn.plain{background:none;color:var(--tint);padding-inline:8px}
+.btn.danger{color:var(--red)}
+.btn.lg{width:100%;min-height:50px;border-radius:12px;font-size:17px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.ibtn{width:34px;height:34px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center;cursor:pointer;color:var(--label)}
+.ibtn svg{width:15px;height:15px}
+.ibtn:disabled{opacity:.35;cursor:default}
+
+/* layout */
+.shell{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:272px minmax(0,1fr);gap:36px;padding-block:28px 72px}
+.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding:2px}
+.mh{font-size:13px;font-weight:600;color:var(--label2);margin:18px 12px 6px}
+.mh:first-child{margin-top:0}
+.content{max-width:820px;display:grid;gap:36px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.list{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;min-height:50px;padding:10px 16px;width:100%;border:0;background:transparent;text-align:left;font-size:16px;color:var(--label)}
+.list>.row+.row,.list>*+.row{background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 16px) 1px;background-position:right top;background-repeat:no-repeat}
+a.row:hover,button.row:hover:not(:disabled){background-color:var(--card2)}
+.rt{flex:1;min-width:0}
+.rv{color:var(--label2);font-size:15px}
+.chev{width:8px;height:13px;color:var(--label3);flex:0 0 auto}
+.sh{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px}
+.fine{font-size:13px;color:var(--label2);line-height:1.4}
+.sq{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto}
+.sq svg{width:17px;height:17px}
+.sq.hw{background:#0a84ff}.sq.pr{background:#ff9500}.sq.sp{background:#34c759}.sq.wu{background:#af52de}.sq.exam{background:var(--tintBtn)}.sq.rev{background:#5e5ce6}
+
+/* day list */
+.dlist{display:block}
+.drow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;text-align:left;padding:9px 12px;cursor:pointer;min-height:52px}
+.dlist>.drow+.drow{background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 60px) 1px;background-position:right top;background-repeat:no-repeat}
+.drow:hover{background-color:var(--card2)}
+.dd{display:flex;flex-direction:column;align-items:center;width:36px;flex:0 0 auto;line-height:1.1}
+.row .dd{width:50px}
+.row .dn{font-size:17px}
+.dw{font-size:11px;font-weight:600;color:var(--label2)}
+.dn{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.dsum{flex:1;font-size:14px;color:var(--label2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow.exam .dsum{color:var(--tint);font-weight:600}
+.drow.past .dn,.drow.past .dsum{opacity:.5}
+.mk{flex:0 0 auto;width:14px;display:grid;place-items:center}
+.tdot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.mk svg{width:12px;height:12px;color:var(--label3)}
+.drow.sel{background:var(--tintBtn)!important;border-radius:10px}
+.drow.sel .dw,.drow.sel .dn,.drow.sel .dsum{color:#fff;opacity:1}
+.drow.sel .mk svg{color:#fff}
+.drow.sel+.drow{background-image:none}
+
+/* day header */
+.dhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.status{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:980px;background:var(--fill);color:var(--label2);margin-bottom:8px}
+.status.now{background:var(--gold);color:#3a2600}
+h1.lt{font-size:clamp(30px,4vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.025em}
+.sub{margin-top:6px;color:var(--label2);font-size:17px}
+.dnav{display:flex;align-items:center;gap:8px}
+
+/* checklist + absent */
+.resp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.tc-head{display:flex;align-items:center;gap:16px;padding:20px 20px 12px}
+.tc-head h2,.abs h2{font-size:19px;font-weight:700;letter-spacing:-.015em}
+.tc-head p{font-size:14px;color:var(--label2);margin-top:2px}
+.ring{width:60px;height:60px;flex:0 0 auto;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .tr{stroke:var(--fill2)}
+.ring .pg{stroke:var(--tintBtn);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.chk{cursor:pointer;align-items:flex-start;font-size:15px;line-height:1.4;min-height:46px}
+.circ{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--label3);display:grid;place-items:center;flex:0 0 auto;margin-top:-1px;transition:background .15s,border-color .15s}
+.circ svg{width:12px;height:12px;color:#fff;opacity:0;transform:scale(.6);transition:all .18s}
+.chk input:checked+.circ{background:var(--tintBtn);border-color:var(--tintBtn)}
+.chk input:checked+.circ svg{opacity:1;transform:none}
+.chk input:checked~.ct{color:var(--label2)}
+.chk input:focus-visible+.circ{outline:3px solid color-mix(in srgb,var(--tint) 55%,transparent);outline-offset:2px}
+.todo{box-shadow:none;border-radius:0}
+.tcard .fine{padding:10px 20px 18px}
+.abs{padding:20px;background:var(--card)}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;font-size:15px;line-height:1.42}
+.steps li{display:flex;gap:12px}
+.stepn{width:22px;height:22px;border-radius:50%;background:var(--tintFill);color:var(--tint);font-size:12px;font-weight:700;display:grid;place-items:center;flex:0 0 auto;margin-top:0}
+
+/* topics */
+.topics{display:grid;gap:16px}
+.topic{padding:22px}
+.th{display:flex;gap:14px;align-items:flex-start}
+.tnum{width:46px;height:46px;border-radius:12px;background:var(--tintFill);color:var(--tint);display:grid;place-items:center;font:600 15px "SF Mono",ui-monospace,"JetBrains Mono",monospace;flex:0 0 auto}
+.tnum.sm{width:34px;height:34px;border-radius:9px;font-size:13px}
+.th h3{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.25}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:980px;background:var(--fill);color:var(--label2);white-space:nowrap}
+.chip.high{background:var(--tintBtn);color:#fff}
+.chip.medium{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange)}
+.chip.intro{background:color-mix(in srgb,var(--gold) 22%,transparent);color:light-dark(#7a5200,#ffcc4d)}
+.goal{margin-top:14px;font-size:16px}
+.goal b,.exam b{font-weight:600}
+.idea{margin-top:12px;background:var(--card2);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--label2);line-height:1.5}
+.idea b{display:block;color:var(--label);font-size:13px;margin-bottom:2px}
+.exam{margin-top:12px;font-size:15px;color:var(--label2)}
+.tfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:18px;padding-top:16px;border-top:1px solid var(--sep)}
+
+/* slider */
+.conf{flex:1 1 260px;max-width:360px}
+.confl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--label2);margin-bottom:2px}
+.confl output{font-weight:600;color:var(--label)}
+.conf.unset .confl output{color:var(--label3);font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--tintBtn) var(--p),var(--fill2) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-11px;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.06)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--fill2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--tintBtn)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.conf.unset input[type=range]::-webkit-slider-runnable-track{background:var(--fill2)}
+.conf.unset input[type=range]::-moz-range-progress{background:transparent}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--label3);margin-top:-2px}
+input.mini{width:88px;height:20px}
+input.mini::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,#8e8e93 var(--p),#3a3a3c var(--p))}
+input.mini::-webkit-slider-thumb{width:16px;height:16px;margin-top:-6.5px}
+input.mini::-moz-range-thumb{width:16px;height:16px}
+input.mini::-moz-range-progress{background:#8e8e93}
+input.mini::-moz-range-track{background:#3a3a3c}
+
+/* checks */
+.qset{display:grid;gap:14px}
+.qset+.qset{margin-top:28px}
+.qsh{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.q{padding:20px}
+.qn{font-size:13px;font-weight:600;color:var(--label2)}
+.qt{margin-top:4px;font-size:16px;font-weight:500}
+pre.code{margin:12px 0 0;padding:14px 16px;background:var(--codeBg);color:var(--codeInk);border-radius:12px;font:500 13.5px/1.6 "SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;overflow-x:auto;tab-size:4}
+.opts{margin-top:14px;background:var(--card2);box-shadow:none;border-radius:12px}
+.opt{cursor:pointer;font-size:15px;min-height:48px;transition:background .15s}
+.opt .mono{font-size:14px;overflow-wrap:anywhere}
+.radio{width:22px;height:22px;border-radius:50%;border:1.6px solid var(--label3);flex:0 0 auto;display:grid;place-items:center}
+.radio svg{width:12px;height:12px;color:#fff;display:none}
+.opt.right .radio{background:var(--green);border-color:var(--green)}
+.opt.right .radio .ok,.opt.wrong .radio .no{display:block}
+.opt.wrong .radio{background:var(--red);border-color:var(--red)}
+.opt.wrong{opacity:.55}
+.opt:disabled{cursor:default}
+.opt.right{background-color:color-mix(in srgb,var(--green) 10%,transparent)}
+.explain{margin-top:12px;font-size:15px;line-height:1.5}
+.explain b{font-weight:600}
+.explain.ok b{color:var(--green)}
+.explain.no b{color:var(--red)}
+
+/* challenge */
+.chal{padding:22px}
+.chead{display:flex;align-items:center;gap:10px}
+.chead h3{font-size:19px;font-weight:700;letter-spacing:-.015em}
+.chip.hard{background:color-mix(in srgb,var(--red) 13%,transparent);color:var(--red)}
+.ptext{margin-top:10px;font-size:16px}
+.win{margin-top:16px;border-radius:12px;overflow:hidden;background:var(--codeBg);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 30px -12px rgba(0,0,0,.35)}
+.wbar{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;background:#2b2b30;color:#c7c7cc;font-size:13px}
+.lights{display:flex;gap:7px}
+.lights i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+.lights i:nth-child(2){background:#febc2e}
+.lights i:nth-child(3){background:#28c840}
+.fname{flex:1;text-align:center;font-weight:500;color:#e5e5ea}
+.fs{display:flex;align-items:center;gap:7px;color:#98989d}
+.fs .sa{font-size:11px}
+.fs .la{font-size:16px}
+textarea.ed{display:block;width:100%;min-height:300px;resize:vertical;padding:16px 18px;background:transparent;color:var(--codeInk);border:0;font-family:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;font-weight:500;line-height:1.6;tab-size:4;white-space:pre;overflow:auto;caret-color:#ff7d98}
+textarea.ed:focus{outline:none}
+.win:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 45%,transparent),0 10px 30px -12px rgba(0,0,0,.35)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.out{margin-top:14px;background:var(--card2);border-radius:12px;padding:16px}
+.out .list{background:transparent;box-shadow:none;margin-top:10px}
+.out .row{min-height:36px;padding:6px 0;font-size:15px}
+.out .list>.row+.row{background-size:100% 1px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.rh b{font-weight:600}
+.meter{height:6px;border-radius:3px;background:var(--fill2);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--tintBtn);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.meter.done i{background:var(--green)}
+.ri{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.ri svg{width:11px;height:11px;color:#fff}
+.ri.y{background:var(--green)}.ri.n{background:var(--red)}
+.winmsg{margin-top:10px;font-size:15px;font-weight:600;color:var(--green)}
+.out pre.code{margin-top:10px}
+.chal .fine{margin-top:12px}
+
+/* forms */
+.disc{margin-top:16px;border-top:1px solid var(--sep);padding-top:6px}
+.disc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:16px;font-weight:600;color:var(--tint)}
+.disc summary::-webkit-details-marker{display:none}
+.disc summary .chev{transform:rotate(90deg);transition:transform .2s;color:var(--tint)}
+.disc[open] summary .chev{transform:rotate(-90deg)}
+.fb{display:grid;gap:12px}
+.form{background:var(--card2);box-shadow:none;border-radius:12px}
+.pad .form{background:var(--card2)}
+.frow{display:flex;align-items:center;gap:12px;padding:8px 16px;min-height:50px}
+.form>.frow+.frow{background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 16px) 1px;background-position:right top;background-repeat:no-repeat}
+.frow.col{flex-direction:column;align-items:stretch;gap:4px;padding-block:12px}
+.fl{width:72px;flex:0 0 auto;font-size:16px}
+.frow input,.frow textarea{flex:1;font:inherit;font-size:16px;border:0;background:transparent;color:var(--label);padding:6px 0;outline:none;width:100%}
+.frow textarea{resize:vertical;min-height:84px;line-height:1.45}
+.frow input::placeholder,.frow textarea::placeholder{color:var(--label3)}
+.frow .seg{flex:1;max-width:340px}
+.frow .seg button{padding-inline:8px}
+.fbst{font-size:15px;text-align:center;min-height:1.4em}
+.fbst.ok{color:var(--green);font-weight:600}
+.fbst.no{color:var(--red)}
+.fb .fine{text-align:center}
+
+/* event */
+.event{display:flex;gap:16px;align-items:center;padding:24px}
+.event .sq{width:52px;height:52px;border-radius:14px}
+.event .sq svg{width:26px;height:26px}
+.event h2{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.event p{color:var(--label2);margin-top:2px}
+
+/* overview */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:12px}
+.tile{padding:18px}
+.tl{font-size:13px;font-weight:600;color:var(--label2)}
+.tv{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.tv span{font-size:17px;color:var(--label2);font-weight:600}
+.ts{font-size:13px;color:var(--label2);margin-top:2px}
+.trow{flex-wrap:wrap;gap:12px 16px;padding-block:14px}
+.tinfo{flex:1 1 220px;display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.tinfo a{color:var(--label);font-weight:600;font-size:16px}
+.tinfo a:hover{color:var(--tint)}
+.frow2{display:flex;align-items:center;gap:12px}
+.focus .row{padding-inline:0}
+.foot{font-size:13px;color:var(--label2);line-height:1.5}
+
+@media(max-width:900px){
+.shell{grid-template-columns:1fr;gap:20px;padding-top:12px}
+.side{position:static;max-height:none;overflow:visible;padding:0}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}
+.mh{display:none}
+.dlist{display:contents}
+.drow{flex:0 0 auto;flex-direction:column;width:62px;min-height:74px;padding:8px 0;gap:4px;border-radius:14px;background:var(--card)!important;box-shadow:var(--shadow);justify-content:center;scroll-snap-align:center}
+.drow.sel{background:var(--tintBtn)!important}
+.dsum{display:none}
+.drow.exam{box-shadow:inset 0 0 0 1.5px var(--tint)}
+.content{max-width:none}
+}
+@media(max-width:700px){
+.barin{grid-template-columns:auto 1fr;height:auto;padding-block:8px}
+.barr{display:none}
+.bar .seg{justify-self:end}
+.resp{grid-template-columns:1fr}
+.dnav{width:100%;justify-content:space-between}
+.tfoot{flex-direction:column;align-items:stretch}
+.conf{max-width:none;flex-basis:auto}
+.tools .btn{flex:1 1 auto}
+.fl{width:60px}
+.frow:has(.seg){flex-direction:column;align-items:stretch}
+.frow .seg{max-width:none}
+.brand small{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="bar gut">
+  <div class="barin">
+    <div class="brand"><span class="appicon" aria-hidden="true">{ }</span><span>AP CSA<small>Unit 3 · Class Creation</small></span></div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-view="day" aria-pressed="true">Daily</button>
+      <button type="button" data-view="unit" aria-pressed="false">Unit overview</button>
+    </div>
+    <div class="barr"><a class="btn tinted" id="book" target="_blank" rel="noopener">Runestone <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3 4 12"/></svg></a></div>
+  </div>
+</header>
+
+<div class="gut">
+  <div class="shell">
+    <nav class="side" aria-label="Class days"><div class="strip" id="days"></div></nav>
+    <div>
+      <main class="content" id="dayView"></main>
+      <main class="content" id="unitView" hidden></main>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const RS = 'https://runestone.academy/ns/books/published/DHS_CSA26/';
+const BOOK = RS + 'csawesome2.html';
+
+const TOPICS = {
+  '3.1': {t:'Abstraction and Program Design', idea:'Abstraction hides the details you don\'t need. Program design means breaking a problem into classes, and those classes into methods.', rs:RS+'topic-3-1-abstraction.html', vid:'', lvl:'Medium', goal:'Describe how a program is split into classes and methods, and what data and behavior each class should hold.', why:'Shows up in multiple choice. It\'s also the thinking behind reading an FRQ 2 spec.'},
+  '3.2': {t:'Impact of Program Design', idea:'Programs affect real people. Think about reliability, privacy, intellectual property and who a design might leave out.', rs:RS+'topic-3-2-impacts.html', vid:'', lvl:'Low', goal:'Explain how a program\'s design affects users and society: reliability, privacy, legal and ethical concerns.', why:'Conceptual multiple choice only, usually just a few questions.'},
+  '3.3': {t:'Anatomy of a Java Class', idea:'A class has <code>private</code> instance variables (its state), constructors (how it starts) and <code>public</code> methods (what it can do). Hiding the data is encapsulation.', rs:RS+'topic-3-3-anatomy-of-class.html', vid:'', lvl:'High', goal:'Write a class with private instance variables and public constructors and methods.', why:'FRQ 2 (Class Design) asks you to write a whole class. Wrong access modifiers cost points.'},
+  '3.4': {t:'Writing Constructors', idea:'A constructor has the same name as the class and no return type. It sets the starting values of the instance variables, often from its parameters.', rs:RS+'topic-3-4-constructors.html', vid:'', lvl:'High', goal:'Write constructors that set every instance variable, using parameters or default values.', why:'Every FRQ 2 class needs a constructor.'},
+  '3.5': {t:'Methods: How to Write Them', idea:'A header names the access, return type, method name and parameters. <code>void</code> methods do something; non-void methods must <code>return</code> a value. Accessors read state, mutators change it.', rs:RS+'topic-3-5-methods.html', vid:'', lvl:'High', goal:'Write void and non-void methods, including accessors and mutators that use and change object state.', why:'The core of FRQ 2, and common in multiple choice.'},
+  '3.6': {t:'Methods: Passing and Returning References of an Object', idea:'Java passes a copy of each argument. For an object, that copy is a reference, so a method can change the original object\'s state.', rs:RS+'topic-3-6-methods-references.html', vid:'', lvl:'Medium', goal:'Trace what happens when an object reference is passed to or returned from a method.', why:'Multiple choice tracing: what changed, and what didn\'t?'},
+  '3.7': {t:'Class (static) Variables and Methods', idea:'<code>static</code> members belong to the class, shared by every object. A <code>static</code> method can\'t use instance variables or <code>this</code>.', rs:RS+'topic-3-7-static-vars-methods.html', vid:'', lvl:'Medium', goal:'Declare and use static variables and methods, and tell them apart from instance members.', why:'Multiple choice, and sometimes a static counter in FRQ 2.'},
+  '3.8': {t:'Scope and Access', idea:'A local variable or parameter exists only inside its block. If it has the same name as an instance variable, it hides it.', rs:RS+'topic-3-8-scope-access.html', vid:'', lvl:'Medium', goal:'Decide where a variable can be used, and spot when a local variable or parameter hides an instance variable.', why:'Multiple choice error-spotting. A scope mistake in an FRQ loses points.'},
+  '3.9': {t:'this Keyword', idea:'<code>this</code> is the object the method was called on. <code>this.name = name;</code> sets the instance variable, not the parameter.', rs:RS+'topic-3-9-this.html', vid:'', lvl:'Medium', goal:'Use this to refer to the current object and its instance variables.', why:'Handy in FRQ 2 constructors, and tested in multiple choice.'}
+};
+
+// Each day: warm-up, topics (with "start" for a first look), practice, homework, supports. Items are [text, url].
+const DAYS = [
+  {d:'2026-12-07', warm:['2.12 Juicemind',''], topics:['3.1','3.2'], hw:[['3.1 & 3.2 Slides','']], sup:[['IB Documents',''],['Pseudocode in Exams',''],['Approved Pseudocode Notation',''],['IB Textbook','']]},
+  {d:'2026-12-09', warm:['3.1 Juicemind',''], topics:['3.3'], hw:[['3.3 Slides','']], sup:[['Unit 3 Guided Notes','']]},
+  {d:'2026-12-14', warm:['3.2 Juicemind',''], topics:['3.4','3.5*'], practice:[['AP Progress Check MCQ, part 1','']], hw:[['3.4 & 3.5 Slides','']], sup:[['Review Game',''],['CSA Games','']]},
+  {d:'2026-12-16', warm:['3.3–3.4 Juicemind',''], topics:['3.5','3.6*'], hw:[['3.5 & 3.6 Slides',''],['Pay Class Assignment',''],['Pay Class (CodeHS)','']]},
+  {d:'2026-12-18', warm:['3.5 Juicemind',''], topics:['3.6','3.7'], hw:[['3.6 & 3.7 Slides',''],['Counting Transactions Activity',''],['Counting (CodeHS)','']]},
+  {d:'2027-01-05', warm:['3.6 Juicemind',''], topics:['3.8','3.9'], hw:[['3.8 & 3.9 Slides','']]},
+  {d:'2027-01-07', warm:['3.7 Juicemind',''], practice:[['3.12 Mixed-Up Code Practice',RS+'classes-parsons.html'],['3.13 Write Code Practice for Classes',RS+'classes-write-code.html']]},
+  {d:'2027-01-11', warm:['3.8 Juicemind',''], practice:[['AP Progress Check MCQ & FRQ','']], sup:[['FRQ Strategy Guide',''],['How to Read an FRQ','']]},
+  {d:'2027-01-13', warm:['3.9 Juicemind',''], practice:[['3.14 Multiple-Choice Exercises: Objects and Classes',RS+'Exercises-classes.html'],['3.16 FRQ: CupcakeMachine Class',RS+'FRQ2classes.html'],['3.17 FRQ 2 Practice with Classes (Tree Class)',RS+'FRQ2practice.html']], sup:[['FRQ Practice: if Statements',''],['FRQ Practice: while Loops','']]},
+  {d:'2027-01-15', practice:[['3.15 Unit 3 Test Practice',RS+'unit3-test.html'],['3.18 FRQ: StepTracker Class',RS+'FRQstepTracker.html'],['3.19 FRQ: Time Class',RS+'timeFRQ.html']], hw:[['CupcakeMachine & Tree Class Slides',''],['StepTracker & Time Class Slides','']]},
+  {d:'2027-01-20', event:'Unit 3 Test', note:'Multiple choice and free response.', kind:'exam'},
+  {d:'2027-01-22', event:'Midterm Review'},
+  {d:'2027-01-25', event:'Midterm Review'},
+  {d:'2027-01-27', event:'Midterm Exam', kind:'exam'}
+];
+
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const p2 = n => String(n).padStart(2,'0');
+const now = new Date();
+const today = `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())}`;
+const fmt = (d, o) => parse(d).toLocaleDateString('en-US', o);
+const md = d => { const x = parse(d); return `${x.getMonth()+1}/${x.getDate()}`; };
+const $ = id => document.getElementById(id);
+let uidN = 0; const uid = p => p + (++uidN);
+
+const SV = {
+  chev:'<svg class="chev" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5 6.5 6.5 1.5 11.5"/></svg>',
+  left:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>',
+  right:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>',
+  check:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5 5 9l4.5-6"/></svg>',
+  x:'<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l6 6M9 3 3 9"/></svg>',
+  book:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 3h4.5A1.5 1.5 0 0 1 8 4.5V14a1 1 0 0 0-1-1H2zM14 3H9.5A1.5 1.5 0 0 0 8 4.5V14a1 1 0 0 1 1-1h5z"/></svg>',
+  play:'<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4c0 .5.5.8.9.5l8-5.2a.6.6 0 0 0 0-1L5.4 2.3c-.4-.3-.9 0-.9.5z"/></svg>',
+  hw:'<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5zM9.5 1.5v3h3M6 8h4.5M6 11h4.5"/></svg>',
+  pr:'<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 13.5 3.8 10.5 11 3.3l1.7 1.7-7.2 7.2zM9.8 4.5l1.7 1.7"/></svg>',
+  sp:'<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2.2"/><path d="M4.2 4.2l2.2 2.2M11.8 4.2 9.6 6.4M4.2 11.8l2.2-2.2M11.8 11.8 9.6 9.6"/></svg>',
+  wu:'<svg viewBox="0 0 16 16" fill="#fff"><path d="M9.2 1 3.5 9h4l-1 6L12.5 7h-4z"/></svg>',
+  exam:'<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 1.5h9v13h-9zM6 5h4M6 8h4M6 11h2"/></svg>',
+  rev:'<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v2.5h-2.5"/></svg>'
+};
+
+const QZ = {
+'3.1': {mcq:[
+  {q:'Which belongs in a LibraryBook class as an instance variable, not as a local variable inside one method?', o:['The date the book is due back','A loop counter used while printing the title','A temporary String built inside toString()','The result of Math.random() used once in a method'], a:0, why:'The due date describes the book and has to last as long as the object does. The others are only needed while one method runs, so they belong in local variables.'},
+  {q:'A ride-share app has Driver, Rider and Trip classes. Which design makes the best use of abstraction?', o:['Trip has a getFare() method, so Rider never needs to know how fares are calculated','Rider calculates the fare itself by reading Trip\'s instance variables directly','All three classes are merged into one Main class so the data is in one place','Trip\'s instance variables are public so any class can update the fare'], a:0, why:'With abstraction, other classes use what Trip does (getFare()) without knowing how it does it. Reading or changing another class\'s data directly breaks encapsulation.'}],
+ code:{prompt:'A gym tracks its members. Write a <code>Member</code> class with private instance variables <code>name</code> (String), <code>id</code> (int) and <code>visits</code> (int). The constructor takes a name and an id, and visits starts at 0. Add <code>getVisits()</code>, which returns the visit count, and <code>recordVisit()</code>, which adds one visit.',
+  start:`public class Member {
+    // instance variables
+
+    // constructor
+
+    // methods
+}`,
+  checks:[['class','Member'],['field','String','name'],['field','int','id'],['field','int','visits'],['ctor','Member',2],['method','int','getVisits',0],['method','void','recordVisit',0],['nopub'],['re',/\+\+\s*visits|visits\s*(\+\+|\+=\s*1|=\s*visits\s*\+\s*1)/,'recordVisit() adds one to visits']],
+  hint:'Instance variables go inside the class, above the constructor. The constructor header is <code>public Member(String n, int memberId)</code>.',
+  sol:`public class Member {
+    private String name;
+    private int id;
+    private int visits;
+
+    public Member(String n, int memberId) {
+        name = n;
+        id = memberId;
+        visits = 0;
+    }
+
+    public int getVisits() {
+        return visits;
+    }
+
+    public void recordVisit() {
+        visits++;
+    }
+}`}},
+'3.2': {mcq:[
+  {q:'A school lunch app has a LunchAccount class with setBalance(double b), which assigns any value it\'s given. What\'s the biggest risk?', o:['A bug anywhere else can set a negative or wildly wrong balance, and nothing stops it','The class won\'t compile, because setters must return a value','Students can read each other\'s private balance variable','The program will run more slowly'], a:0, why:'Mutators are the gate to an object\'s data. Without validation, one bad call corrupts the object. That\'s a reliability problem that lands on real students.'},
+  {q:'A developer copies code from an online repository into an app they sell, without checking the code\'s license. Which concern does this raise most directly?', o:['Intellectual property','System reliability','Variable scope','Data abstraction'], a:0, why:'Code someone else wrote is their intellectual property. Its license decides whether and how you can reuse it, especially in something you sell.'}],
+ code:{prompt:'Make <code>LunchAccount</code> reliable. <code>deposit(double amount)</code> ignores amounts that are 0 or negative. <code>buy(double price)</code> only subtracts when the price is positive and the balance covers it, and returns <code>true</code> if the purchase happened.',
+  start:`public class LunchAccount {
+    private double balance;
+
+    public LunchAccount(double start) {
+        balance = start;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    // deposit(double amount)
+
+    // buy(double price)
+}`,
+  checks:[['method','void','deposit',1],['method','boolean','buy',1],['min',/\bif\s*\(/g,2,'Validates input in both methods'],['re',/return\s+(true|false)\s*;|return[^;]*(<|>|&&)/,'buy() returns whether the purchase happened'],['nopub']],
+  hint:'In <code>buy</code>, check both conditions together with <code>&&</code>. Return <code>true</code> inside the if, and <code>false</code> after it.',
+  sol:`public class LunchAccount {
+    private double balance;
+
+    public LunchAccount(double start) {
+        balance = start;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+        }
+    }
+
+    public boolean buy(double price) {
+        if (price > 0 && price <= balance) {
+            balance -= price;
+            return true;
+        }
+        return false;
+    }
+}`}},
+'3.3': {mcq:[
+  {q:'Which line compiles when it\'s written in a different class?', code:`public class Dog {
+    private String name;
+    public Dog(String n) { name = n; }
+    public String getName() { return name; }
+}
+
+// in another class
+Dog d = new Dog("Rex");`, o:['System.out.println(d.name);','d.name = "Max";','System.out.println(d.getName());','System.out.println(Dog.getName());'], mono:1, a:2, why:'name is private, so only Dog\'s own code can use it. getName() is public, so clients can call it on an object. It isn\'t static, so Dog.getName() doesn\'t compile.'},
+  {q:'Which header lets other classes read a private double called price without changing it?', o:['private double getPrice()','public double getPrice()','public void getPrice()','public double getPrice(double price)'], mono:1, a:1, why:'An accessor is public, returns the variable\'s type and takes no parameters. A void method can\'t hand the value back.'}],
+ code:{prompt:'Write a <code>Song</code> class with private <code>title</code> and <code>artist</code> (Strings) and <code>plays</code> (int). The constructor takes a title and an artist, and plays starts at 0. Add <code>getTitle()</code>, <code>getPlays()</code> and <code>play()</code>, which adds one to plays.',
+  start:`public class Song {
+
+}`,
+  checks:[['class','Song'],['field','String','title'],['field','String','artist'],['field','int','plays'],['ctor','Song',2],['method','String','getTitle',0],['method','int','getPlays',0],['method','void','play',0],['nopub'],['re',/\+\+\s*plays|plays\s*(\+\+|\+=\s*1|=\s*plays\s*\+\s*1)/,'play() adds one to plays']],
+  hint:'Three parts: private instance variables, a public constructor with no return type, and public methods.',
+  sol:`public class Song {
+    private String title;
+    private String artist;
+    private int plays;
+
+    public Song(String t, String a) {
+        title = t;
+        artist = a;
+        plays = 0;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public int getPlays() {
+        return plays;
+    }
+
+    public void play() {
+        plays++;
+    }
+}`}},
+'3.4': {mcq:[
+  {q:'Which line causes a compile error?', code:`public class Car {
+    private String make;
+    private int miles;
+
+    public Car(String m) {
+        make = m;
+    }
+}`, o:['Car a = new Car("Ford");','Car b = new Car();','Car c = null;','Car d = new Car("Kia"); d = new Car("VW");'], mono:1, a:1, why:'Java only supplies a no-argument constructor when a class has no constructors at all. Car has one, so new Car() doesn\'t compile.'},
+  {q:'What happens when a client runs <code>Box b = new Box(5);</code>?', code:`public class Box {
+    private int size;
+
+    public void Box(int s) {
+        size = s;
+    }
+
+    public int getSize() { return size; }
+}`, o:['b\'s size is 5','b\'s size is 0','Compile error','Runtime error'], a:2, why:'public void Box(int s) has a return type, so it\'s an ordinary method that happens to be named Box, not a constructor. The only constructor is the default one with no parameters, so new Box(5) doesn\'t compile.'}],
+ code:{prompt:'Write a <code>Timer</code> class with private <code>minutes</code> and <code>seconds</code> (ints) and three constructors. <code>Timer()</code> starts at 0:00. <code>Timer(int m, int s)</code> uses the values it\'s given. <code>Timer(int totalSeconds)</code> converts, so <code>new Timer(135)</code> is 2 minutes, 15 seconds. Add <code>getMinutes()</code> and <code>getSeconds()</code>.',
+  start:`public class Timer {
+
+}`,
+  checks:[['class','Timer'],['field','int','minutes'],['field','int','seconds'],['ctor','Timer',0],['ctor','Timer',1],['ctor','Timer',2],['method','int','getMinutes',0],['method','int','getSeconds',0],['re',/\/\s*60/,'Uses / 60 to find the minutes'],['re',/%\s*60/,'Uses % 60 to find the leftover seconds'],['nopub']],
+  hint:'Integer division drops the remainder: <code>135 / 60</code> is 2. The remainder operator gives the rest: <code>135 % 60</code> is 15.',
+  sol:`public class Timer {
+    private int minutes;
+    private int seconds;
+
+    public Timer() {
+        minutes = 0;
+        seconds = 0;
+    }
+
+    public Timer(int m, int s) {
+        minutes = m;
+        seconds = s;
+    }
+
+    public Timer(int totalSeconds) {
+        minutes = totalSeconds / 60;
+        seconds = totalSeconds % 60;
+    }
+
+    public int getMinutes() {
+        return minutes;
+    }
+
+    public int getSeconds() {
+        return seconds;
+    }
+}`}},
+'3.5': {mcq:[
+  {q:'What prints?', code:`public class Counter {
+    private int count;
+
+    public void add(int n) {
+        count += n;
+    }
+
+    public int addAndGet(int n) {
+        add(n);
+        return count * 2;
+    }
+}
+
+// in main
+Counter c = new Counter();
+c.add(3);
+int r = c.addAndGet(2);
+System.out.println(r + " " + c.addAndGet(0));`, o:['10 10','10 5','5 10','10 12'], mono:1, a:0, why:'add(3) makes count 3. addAndGet(2) makes count 5 and returns 10. addAndGet(0) adds nothing and returns 5 * 2 = 10 again.'},
+  {q:'Why won\'t this method compile?', code:`public int half(int n) {
+    if (n > 0) {
+        return n / 2;
+    }
+}`, o:['Not every path returns an int','Integer division isn\'t allowed in a return','The parameter has to be a double','A return can\'t go inside an if'], a:0, why:'When n is 0 or negative, the method reaches its end without returning anything. Every path through a non-void method has to return a value.'}],
+ code:{prompt:'Finish <code>Thermostat</code>. <code>raise(double amount)</code> adds to temp but never lets it go above 85.0. <code>isComfortable()</code> returns true when temp is from 68.0 to 74.0, inclusive. <code>getStatus()</code> returns <code>"HOT"</code> above that range, <code>"COLD"</code> below it and <code>"OK"</code> inside it, and it should call <code>isComfortable()</code>.',
+  start:`public class Thermostat {
+    private double temp;
+
+    public Thermostat(double start) {
+        temp = start;
+    }
+
+    // raise(double amount)
+
+    // isComfortable()
+
+    // getStatus()
+}`,
+  checks:[['method','void','raise',1],['method','boolean','isComfortable',0],['method','String','getStatus',0],['re',/85/,'Caps temp at 85.0'],['re',/>=\s*68|68(\.0)?\s*<=/,'68 counts as comfortable'],['re',/<=\s*74|74(\.0)?\s*>=/,'74 counts as comfortable'],['fn',r=>/"HOT"/.test(r)&&/"COLD"/.test(r)&&/"OK"/.test(r),'Returns "HOT", "COLD" and "OK"'],['min',/isComfortable\s*\(/g,2,'getStatus() calls isComfortable()']],
+  hint:'<code>isComfortable()</code> can be one line: <code>return temp >= 68.0 && temp <= 74.0;</code>',
+  sol:`public class Thermostat {
+    private double temp;
+
+    public Thermostat(double start) {
+        temp = start;
+    }
+
+    public void raise(double amount) {
+        temp += amount;
+        if (temp > 85.0) {
+            temp = 85.0;
+        }
+    }
+
+    public boolean isComfortable() {
+        return temp >= 68.0 && temp <= 74.0;
+    }
+
+    public String getStatus() {
+        if (isComfortable()) {
+            return "OK";
+        }
+        if (temp > 74.0) {
+            return "HOT";
+        }
+        return "COLD";
+    }
+}`}},
+'3.6': {mcq:[
+  {q:'What prints?', code:`public class Wallet {
+    private int cash;
+    public Wallet(int c) { cash = c; }
+    public void spend(int a) { cash -= a; }
+    public int getCash() { return cash; }
+}
+
+public static void pay(Wallet w, int amt) {
+    w.spend(amt);
+    amt = 0;
+}
+
+// in main
+Wallet mine = new Wallet(50);
+int bill = 20;
+pay(mine, bill);
+System.out.println(mine.getCash() + " " + bill);`, o:['30 20','50 20','30 0','50 0'], mono:1, a:0, why:'w gets a copy of the reference, so w.spend(20) changes the same Wallet that mine points to. amt is a copy of bill, so setting it to 0 doesn\'t change bill.'},
+  {q:'Using the same Wallet class, what prints?', code:`public static void reset(Wallet w) {
+    w = new Wallet(100);
+}
+
+// in main
+Wallet a = new Wallet(5);
+reset(a);
+System.out.println(a.getCash());`, o:['5','100','0','Compile error'], mono:1, a:0, why:'w = new Wallet(100) only changes the method\'s own copy of the reference. a still points to the original Wallet, which has 5.'}],
+ code:{prompt:'Add two methods to <code>Account</code>. <code>transferTo(Account other, double amount)</code> moves money from this account into other, but only if this account has enough. <code>richer(Account other)</code> returns a reference to whichever account has more money (this one if they tie). In a comment, answer: after <code>a.transferTo(b, 10)</code>, which objects changed?',
+  start:`public class Account {
+    private String owner;
+    private double balance;
+
+    public Account(String o, double b) {
+        owner = o;
+        balance = b;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    // transferTo(Account other, double amount)
+
+    // richer(Account other)
+}`,
+  checks:[['method','void','transferTo',2],['method','Account','richer',1],['re',/other\.\w+/,'Changes the other account through its reference'],['re',/return[^;]*\bother\b/,'richer() can return other'],['re',/return[^;]*\bthis\b/,'richer() can return this'],['raw',/\/\/.*\bboth\b|\/\*[\s\S]*\bboth\b/i,'A comment explains which objects changed']],
+  hint:'Inside Account, you can read <code>other.balance</code> even though it\'s private. Private means private to the class, not to each object.',
+  sol:`public class Account {
+    private String owner;
+    private double balance;
+
+    public Account(String o, double b) {
+        owner = o;
+        balance = b;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void transferTo(Account other, double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            other.balance += amount;
+        }
+    }
+
+    public Account richer(Account other) {
+        if (other.balance > balance) {
+            return other;
+        }
+        return this;
+    }
+
+    // a.transferTo(b, 10) changes both objects:
+    // a's balance goes down and b's goes up.
+}`}},
+'3.7': {mcq:[
+  {q:'What prints?', code:`public class Ticket {
+    private static int sold = 0;
+    private int number;
+
+    public Ticket() {
+        sold++;
+        number = sold;
+    }
+
+    public int getNumber() { return number; }
+    public static int getSold() { return sold; }
+}
+
+// in main
+Ticket a = new Ticket();
+Ticket b = new Ticket();
+Ticket c = new Ticket();
+System.out.println(a.getNumber() + " " + Ticket.getSold());`, o:['1 3','3 3','1 1','0 3'], mono:1, a:0, why:'sold is shared by every Ticket, so it reaches 3. Each ticket copies sold into its own number when it\'s made, so a keeps 1.'},
+  {q:'In the same Ticket class, which statement would cause a compile error inside the static method getSold()?', o:['return sold * 2;','return number;','System.out.println(sold);','sold = 0;'], mono:1, a:1, why:'A static method belongs to the class, not to any one Ticket, so there\'s no number for it to use. Static methods can only use static variables directly.'}],
+ code:{prompt:'Every new <code>Student</code> gets the next ID number, starting at 1000. Use a <code>private static int nextId</code>. The constructor takes a name, gives the student the current nextId, then moves nextId up by one. Add <code>getId()</code> and a static <code>getNextId()</code>.',
+  start:`public class Student {
+
+}`,
+  checks:[['class','Student'],['field','int','nextId',1],['field','String','name'],['field','int','id'],['re',/nextId\s*=\s*1000/,'nextId starts at 1000'],['ctor','Student',1],['re',/\+\+\s*nextId|nextId\s*(\+\+|\+=\s*1|=\s*nextId\s*\+\s*1)/,'The constructor moves nextId up'],['method','int','getId',0],['method','int','getNextId',0,1]],
+  hint:'nextId is static, so it\'s shared. id is not static, so each Student keeps its own.',
+  sol:`public class Student {
+    private static int nextId = 1000;
+    private String name;
+    private int id;
+
+    public Student(String n) {
+        name = n;
+        id = nextId;
+        nextId++;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public static int getNextId() {
+        return nextId;
+    }
+}`}},
+'3.8': {mcq:[
+  {q:'What prints?', code:`public class Score {
+    private int total;
+
+    public void add(int pts) {
+        int total = 0;
+        total += pts;
+    }
+
+    public int getTotal() { return total; }
+}
+
+// in main
+Score s = new Score();
+s.add(5);
+s.add(7);
+System.out.println(s.getTotal());`, o:['0','12','7','Compile error'], mono:1, a:0, why:'int total = 0; creates a new local variable that hides the instance variable. The local one disappears when add() ends, so the real total never changes.'},
+  {q:'What happens?', code:`for (int i = 0; i < 3; i++) {
+    int sq = i * i;
+}
+System.out.println(sq);`, o:['Prints 4','Prints 9','Prints 0','Compile error'], a:3, why:'sq is declared inside the loop body, so it only exists there. Using it after the loop doesn\'t compile.'}],
+ code:{prompt:'This <code>Tally</code> class has scope bugs. Fix it so the constructor stores the starting count, and <code>add</code> updates both count and max. Bonus: have the constructor set max too.',
+  start:`public class Tally {
+    private int count;
+    private int max;
+
+    public Tally(int start) {
+        int count = start;
+    }
+
+    public void add(int n) {
+        int count = count + n;
+        if (count > max) {
+            int max = count;
+        }
+    }
+
+    public int getCount() { return count; }
+    public int getMax() { return max; }
+}`,
+  checks:[['count',/\bint\s+count\b/g,1,'count is declared only once, as an instance variable'],['count',/\bint\s+max\b/g,1,'max is declared only once, as an instance variable'],['ctor','Tally',1],['method','void','add',1],['re',/(?<!int\s+)\bcount\s*=\s*start\b/,'The constructor stores start in count'],['re',/(?<!int\s+)\bcount\s*(\+=|=\s*count\s*\+)/,'add() updates count'],['re',/(?<!int\s+)\bmax\s*=\s*count\b/,'add() updates max']],
+  hint:'Writing a type in front of a name, like <code>int count</code>, declares a new variable. To change the instance variable, leave the type off.',
+  sol:`public class Tally {
+    private int count;
+    private int max;
+
+    public Tally(int start) {
+        count = start;
+        max = start;
+    }
+
+    public void add(int n) {
+        count += n;
+        if (count > max) {
+            max = count;
+        }
+    }
+
+    public int getCount() { return count; }
+    public int getMax() { return max; }
+}`}},
+'3.9': {mcq:[
+  {q:'What prints?', code:`public class Point {
+    private int x;
+    private int y;
+
+    public Point(int x, int y) {
+        x = x;
+        y = y;
+    }
+
+    public int getX() { return x; }
+}
+
+// in main
+Point p = new Point(3, 4);
+System.out.println(p.getX());`, o:['3','0','4','Compile error'], mono:1, a:1, why:'Inside the constructor, x means the parameter, so x = x assigns the parameter to itself. The instance variable keeps its default value of 0. The fix is this.x = x;'},
+  {q:'What prints?', code:`public class Node {
+    private int val;
+
+    public Node(int val) {
+        this.val = val;
+    }
+
+    public boolean same(Node other) {
+        return this.val == other.val;
+    }
+}
+
+// in main
+Node a = new Node(4);
+Node b = new Node(4);
+System.out.println(a.same(b) + " " + (a == b));`, o:['true false','true true','false false','Compile error: other.val is private'], mono:1, a:0, why:'Private means private to the class, so a Node method can read other.val. The values match, but a and b are two different objects, so a == b is false.'}],
+ code:{prompt:'Write a <code>Fraction</code> class with private <code>num</code> and <code>den</code> (ints). The constructor\'s parameters are also named num and den, so use <code>this</code>. <code>multiply(Fraction other)</code> returns a new Fraction without changing either original. <code>isBiggerThan(Fraction other)</code> returns true if this fraction is larger (assume positive denominators). <code>toString()</code> returns text like <code>"3/4"</code>.',
+  start:`public class Fraction {
+
+}`,
+  checks:[['class','Fraction'],['field','int','num'],['field','int','den'],['ctor','Fraction',2],['re',/this\.num\s*=\s*num\b/,'Constructor uses this.num = num'],['re',/this\.den\s*=\s*den\b/,'Constructor uses this.den = den'],['method','Fraction','multiply',1],['re',/new\s+Fraction\s*\(/,'multiply() returns a new Fraction'],['method','boolean','isBiggerThan',1],['re',/\*\s*other\.den|other\.den\s*\*/,'Compares by cross-multiplying, so there\'s no integer division'],['method','String','toString',0]],
+  hint:'Compare a/b and c/d by checking <code>a * d > c * b</code>. Dividing ints would drop the decimals.',
+  sol:`public class Fraction {
+    private int num;
+    private int den;
+
+    public Fraction(int num, int den) {
+        this.num = num;
+        this.den = den;
+    }
+
+    public Fraction multiply(Fraction other) {
+        return new Fraction(this.num * other.num, this.den * other.den);
+    }
+
+    public boolean isBiggerThan(Fraction other) {
+        return this.num * other.den > other.num * this.den;
+    }
+
+    public String toString() {
+        return num + "/" + den;
+    }
+}`}}
+};
+
+// ---- Structure checker (no Java runs here; this reads the code's shape) ----
+const cleanSrc = s => s.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/.*$/gm,' ').replace(/"(?:\\.|[^"\\\n])*"/g,'""').replace(/'(?:\\.|[^'\\\n])'/g,"''");
+const nParams = p => p.trim() ? p.split(',').length : 0;
+function runCheck(c, raw, src){
+  const k = c[0];
+  if (k==='class') return [new RegExp(`\\bpublic\\s+class\\s+${c[1]}\\b`).test(src), `public class ${c[1]}`];
+  if (k==='field') return [new RegExp(`\\bprivate\\s+${c[3]?'static\\s+':''}(?:final\\s+)?${c[1]}\\s+${c[2]}\\s*[;=]`).test(src), `private ${c[3]?'static ':''}${c[1]} ${c[2]}`];
+  if (k==='ctor') { const ok=[...src.matchAll(new RegExp(`\\bpublic\\s+${c[1]}\\s*\\(([^)]*)\\)\\s*\\{`,'g'))].some(m=>nParams(m[1])===c[2]); return [ok, `Constructor ${c[1]}(…) with ${c[2]} parameter${c[2]===1?'':'s'}`]; }
+  if (k==='method') { const ok=[...src.matchAll(new RegExp(`\\bpublic\\s+(static\\s+)?${c[1]}\\s+${c[2]}\\s*\\(([^)]*)\\)\\s*\\{`,'g'))].some(m=>nParams(m[2])===c[3] && (!c[4] || !!m[1])); return [ok, `public ${c[4]?'static ':''}${c[1]} ${c[2]}(…)`]; }
+  if (k==='nopub') return [!/\bpublic\s+(?:static\s+)?(?:final\s+)?[\w<>\[\]]+\s+\w+\s*[;=]/.test(src), 'No public instance variables'];
+  if (k==='re') return [c[1].test(src), c[2]];
+  if (k==='raw') return [c[1].test(raw), c[2]];
+  if (k==='fn') return [c[1](raw, src), c[2]];
+  if (k==='count') return [(src.match(c[1])||[]).length===c[2], c[3]];
+  if (k==='min') return [(src.match(c[1])||[]).length>=c[2], c[3]];
+  return [false,'?'];
+}
+function braces(src){ let d=0; for (const ch of src){ if(ch==='{')d++; if(ch==='}'){d--; if(d<0)return false;} } return d===0; }
+
+const store = { get(k){ try { return localStorage.getItem('csa3:'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('csa3:'+k,v); } catch(e){} } };
+
+// ---- Questions & feedback: sent to a Google Form behind the scenes ----
+// Paste the form's pre-filled link here (fill Name = NAME, Topic = TOPIC, Type = Question, Message = MESSAGE).
+const FORM_PREFILL = 'https://docs.google.com/forms/d/e/1FAIpQLSdJdQzi6OGgWY3cakNXMLtx_OwHTrefwSXUOAF9__DCAGqzKw/viewform?usp=pp_url&entry.967683290=NAME&entry.527950061=TOPIC&entry.1893124725=Question&entry.868638099=MESSAGE';
+const TYPES = ['Question','Feedback',"Something isn't working"];
+const FORM = (() => {
+  try {
+    const u = new URL(FORM_PREFILL), f = {};
+    for (const [k,v] of u.searchParams) {
+      if (!k.startsWith('entry.')) continue;
+      if (v === 'NAME') f.name = k; else if (v === 'TOPIC') f.topic = k; else if (v === 'MESSAGE') f.msg = k; else f.type = k;
+    }
+    f.action = u.origin + u.pathname.replace(/\/viewform.*$/, '/formResponse');
+    f.view = u.origin + u.pathname;
+    return f.name && f.msg ? f : null;
+  } catch (e) { return null; }
+})();
+
+const LVLW = {High:3, Medium:2, Low:1};
+const CONF = ['', 'Not yet', 'Shaky', 'Getting there', 'Solid', 'Could teach it'];
+const getConf = c => { const v = +store.get('conf:' + c); return v >= 1 && v <= 5 ? v : 0; };
+const CODES = Object.keys(TOPICS);
+
+let home = DAYS.findIndex(x => x.d >= today);
+if (home < 0) home = DAYS.length - 1;
+let sel = home, view = 'day';
+$('book').href = BOOK;
+
+const summary = x => x.event || (x.topics ? 'Topics ' + x.topics.map(t => t.replace('*','')).join(', ') : (x.practice ? 'Practice' : 'Class'));
+function status(i){
+  const d = DAYS[i].d;
+  if (d === today) return ['Today','now'];
+  if (i === home && d > today) return ['Next class','now'];
+  return d < today ? ['Past class',''] : ['Coming up',''];
+}
+
+/* ---------- sidebar ---------- */
+function renderDays(){
+  const groups = [];
+  DAYS.forEach((x,i) => {
+    const m = fmt(x.d,{month:'long'});
+    if (!groups.length || groups[groups.length-1].m !== m) groups.push({m, items:[]});
+    groups[groups.length-1].items.push([x,i]);
+  });
+  $('days').innerHTML = groups.map(g => `<p class="mh">${g.m}</p><div class="list dlist">${g.items.map(([x,i]) => {
+    const c = ['drow', x.d < today ? 'past' : '', x.kind === 'exam' ? 'exam' : '', i === sel ? 'sel' : ''].join(' ');
+    const mk = x.d === today ? '<span class="tdot" aria-label="today"></span>' : (x.d < today ? SV.check : '');
+    return `<button type="button" class="${c}" data-i="${i}" aria-current="${i===sel}"><span class="dd"><span class="dw">${fmt(x.d,{weekday:'short'})}</span><span class="dn">${parse(x.d).getDate()}</span></span><span class="dsum">${esc(summary(x))}</span><span class="mk">${mk}</span></button>`;
+  }).join('')}</div>`).join('');
+}
+
+/* ---------- pieces ---------- */
+function ringSVG(done, total){
+  const r = 26, C = 2 * Math.PI * r, f = total ? done / total : 0;
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="${r}"/><circle class="pg" cx="32" cy="32" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"/></svg><b>${done}/${total}</b>`;
+}
+
+function confHTML(c){
+  const v = getConf(c), id = uid('cf');
+  return `<div class="conf${v ? '' : ' unset'}" data-conf-wrap="${c}">
+    <div class="confl"><label for="${id}">How confident are you?</label><output for="${id}" data-conf-out="${c}">${v ? CONF[v] : 'Slide to rate'}</output></div>
+    <input type="range" id="${id}" min="1" max="5" step="1" value="${v || 3}" data-conf="${c}" style="--p:${((v||3)-1)*25}%" aria-valuetext="${v ? CONF[v] : 'Not rated'}">
+    <div class="ticks" aria-hidden="true"><span>Not yet</span><span>Could teach it</span></div></div>`;
+}
+
+function listSection(title, kind, arr){
+  return `<section><h2 class="sh">${title}</h2><div class="list">${arr.map(([t,u]) => u
+    ? `<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span class="sq ${kind}">${SV[kind]}</span><span class="rt">${esc(t)}</span><span class="rv">Open</span>${SV.chev}</a>`
+    : `<div class="row"><span class="sq ${kind}">${SV[kind]}</span><span class="rt">${esc(t)}</span></div>`).join('')}</div></section>`;
+}
+
+function respHTML(x, i){
+  const [todo, absent] = respParts(x, i);
+  const done = todo.filter((t,n) => store.get(`chk:${x.d}:${n}`) === '1').length;
+  return `<div class="resp">
+    <div class="card tcard" data-day="${x.d}">
+      <div class="tc-head"><div class="ring">${ringSVG(done, todo.length)}</div><div><h2>Your checklist</h2><p data-ring-txt>${done} of ${todo.length} done</p></div></div>
+      <div class="list todo">${todo.map((t,n) => `<label class="row chk"><input type="checkbox" class="vh" data-ck="${x.d}:${n}" ${store.get(`chk:${x.d}:${n}`) === '1' ? 'checked' : ''}><span class="circ">${SV.check}</span><span class="ct">${esc(t)}</span></label>`).join('')}</div>
+      <p class="fine">Saved on this device only.</p>
+    </div>
+    <div class="card abs"><h2>If you were absent</h2><ol class="steps">${absent.map((t,k) => `<li><span class="stepn">${k+1}</span><span>${esc(t)}</span></li>`).join('')}</ol></div>
+  </div>`;
+}
+
+function topicCard(k){
+  const intro = k.endsWith('*'), c = k.replace('*',''), t = TOPICS[c];
+  return `<article class="card topic">
+    <div class="th"><span class="tnum">${c}</span><div><h3>${esc(t.t)}</h3><div class="chips"><span class="chip">AP Topic ${c}</span><span class="chip ${t.lvl.toLowerCase()}">${t.lvl} exam priority</span>${intro ? '<span class="chip intro">Intro today</span>' : ''}</div></div></div>
+    <p class="goal"><b>Goal:</b> ${esc(t.goal)}</p>
+    <div class="idea"><b>Key idea</b>${t.idea}</div>
+    <p class="exam"><b>On the exam:</b> ${esc(t.why)}</p>
+    <div class="tfoot">${confHTML(c)}<div class="frow2">${t.vid ? `<a class="btn tinted" href="${esc(t.vid)}" target="_blank" rel="noopener">${SV.play}Watch</a>` : ''}${t.rs ? `<a class="btn fill" href="${esc(t.rs)}" target="_blank" rel="noopener">${SV.book}Read on Runestone</a>` : ''}</div></div>
+  </article>`;
+}
+
+function fbHTML(ctx, title, folded){
+  const id = uid('fb');
+  const form = `<form class="fb" data-ctx="${esc(ctx)}" novalidate>
+    <div class="list form">
+      <label class="frow"><span class="fl">Name</span><input name="name" type="text" autocomplete="name" placeholder="First and last name" value="${esc(store.get('name') || '')}"></label>
+      <div class="frow"><span class="fl" id="${id}t">Type</span><div class="seg" role="group" aria-labelledby="${id}t">${TYPES.map((t,k) => `<button type="button" data-type="${esc(t)}" aria-pressed="${k===0}">${['Question','Feedback','Not working'][k]}</button>`).join('')}</div><input type="hidden" name="type" value="${esc(TYPES[0])}"></div>
+      <label class="frow col"><span class="vh">Message</span><textarea name="msg" rows="3" placeholder="What are you stuck on, or what should your teacher know?"></textarea></label>
+    </div>
+    <button type="submit" class="btn fill lg">Send to teacher</button>
+    <p class="fbst" role="status"></p>
+    <p class="fine">About: ${esc(ctx)}. Only your teacher sees what you send.</p>
+  </form>`;
+  return folded ? `<details class="disc"><summary><span>${title}</span>${SV.chev}</summary>${form}</details>`
+                : `<section><h2 class="sh">${title}</h2><div class="card pad">${form}</div></section>`;
+}
+
+function quizHTML(codes, dayLbl){
+  return codes.map(c => {
+    const z = QZ[c], t = TOPICS[c], ch = z.code;
+    const cls = (ch.start.match(/class\s+(\w+)/) || [])[1] || 'Main';
+    const fs = +store.get('fs') || 15, eid = uid('ed');
+    const saved = store.get(c);
+    const mcq = z.mcq.map((m,qi) => `<div class="card q" data-q="${c}|${qi}">
+      <p class="qn">Question ${qi+1} of ${z.mcq.length}</p>
+      <p class="qt">${m.q}</p>
+      ${m.code ? `<pre class="code">${esc(m.code)}</pre>` : ''}
+      <div class="list opts">${m.o.map((o,oi) => `<button type="button" class="row opt" data-o="${oi}"><span class="radio" aria-hidden="true"><span class="ok">${SV.check}</span><span class="no">${SV.x}</span></span><span class="${m.mono ? 'mono' : ''}">${esc(o)}</span></button>`).join('')}</div>
+      <div class="explain" hidden></div></div>`).join('');
+    return `<div class="qset"><h3 class="qsh"><span class="tnum sm">${c}</span>${esc(t.t)}</h3>${mcq}
+      <div class="card chal" data-c="${c}">
+        <div class="chead"><h3>Coding challenge</h3><span class="chip hard">Challenge</span></div>
+        <p class="ptext">${ch.prompt}</p>
+        <div class="win">
+          <div class="wbar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="fname">${esc(cls)}.java</span><label class="fs"><span class="sa" aria-hidden="true">A</span><input type="range" class="mini" min="12" max="20" step="1" value="${fs}" data-fs aria-label="Code text size" style="--p:${(fs-12)/8*100}%"><span class="la" aria-hidden="true">A</span></label></div>
+          <label class="vh" for="${eid}">Code editor for topic ${c}</label>
+          <textarea class="ed" id="${eid}" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" style="font-size:${fs}px">${esc(saved ?? ch.start)}</textarea>
+        </div>
+        <div class="tools">
+          <button type="button" class="btn fill" data-act="check">${SV.check}Check my code</button>
+          <button type="button" class="btn gray" data-act="hint">Hint</button>
+          <button type="button" class="btn gray" data-act="sol">Solution</button>
+          <button type="button" class="btn gray" data-act="copy">Copy</button>
+          <button type="button" class="btn plain danger" data-act="reset">Reset</button>
+        </div>
+        <div class="out" hidden></div>
+        <p class="fine">The checker reads your code's structure the way an FRQ rubric does. It can't run Java, so copy your code into ${t.rs ? `<a href="${esc(t.rs)}" target="_blank" rel="noopener">this topic on Runestone</a>` : 'Runestone'} to run and test it.</p>
+        ${fbHTML(`${dayLbl} · ${c} coding challenge`, 'Stuck? Ask a question', true)}
+      </div></div>`;
+  }).join('');
+}
+
+function respParts(x, i){
+  const next = DAYS[i+1], nextTxt = next ? ` (${fmt(next.d,{weekday:'short'})} ${md(next.d)})` : '';
+  const todo = [], absent = [];
+  if (x.event) {
+    if (/Test|Exam/.test(x.event)) {
+      todo.push(`Take the ${x.event}${x.note ? ' (' + x.note.replace(/\.$/,'').toLowerCase() + ')' : ''}`);
+      absent.push(`See your teacher as soon as you're back to set up a makeup for the ${x.event}.`);
+    } else {
+      todo.push('Work through the midterm review in class');
+      absent.push('Ask your teacher for the review materials you missed.');
+      absent.push('Redo the knowledge checks and coding challenges from Unit 3 on this page.');
+    }
+    return [todo, absent];
+  }
+  const qs = (x.topics || []).filter(k => !k.endsWith('*'));
+  if (x.warm) todo.push(`Complete the ${x.warm[0]} warm-up`);
+  (x.topics || []).forEach(k => { const c = k.replace('*',''); todo.push(`${k.endsWith('*') ? 'Start reading' : 'Read'} ${c} ${TOPICS[c].t} on Runestone`); });
+  if (qs.length) {
+    todo.push(`Answer the knowledge checks for ${qs.join(' and ')}`);
+    todo.push(`Finish the coding challenge${qs.length > 1 ? 's' : ''} with every requirement met, then run ${qs.length > 1 ? 'them' : 'it'} on Runestone`);
+  }
+  (x.practice || []).forEach(([t]) => todo.push(`Complete ${t}`));
+  (x.hw || []).forEach(([t]) => todo.push(`Homework: ${t}`));
+
+  if (x.topics) absent.push(`Read ${(x.topics).map(k => k.replace('*','')).join(' and ')} on Runestone. Start with the key idea and goal for each topic so you know what to look for.`);
+  const slides = (x.hw || []).filter(([t]) => /Slides/.test(t)).map(([t]) => t);
+  if (slides.length) absent.push(`Go through ${slides.join(' and ')} to get the notes from class.`);
+  if (x.warm) absent.push(`Do the ${x.warm[0]} warm-up on your own.`);
+  if (qs.length) absent.push('Work through Check your understanding below. Use the hint before you look at the solution.');
+  if (x.practice) absent.push('Complete the practice listed below on Runestone.');
+  const other = (x.hw || []).filter(([t]) => !/Slides/.test(t)).map(([t]) => t);
+  if (other.length) absent.push(`Finish the homework: ${other.join(', ')}.`);
+  absent.push(`Write down anything that didn't make sense and ask your teacher at the start of next class${nextTxt}.`);
+  return [todo, absent];
+}
+
+
+/* ---------- views ---------- */
+function showDay(i){
+  sel = i;
+  const x = DAYS[i], [st, sc] = status(i), dayLbl = `${fmt(x.d,{weekday:'short'})} ${md(x.d)}`;
+  const sub = x.event ? (x.note || 'Unit 3') : x.topics ? x.topics.map(k => { const c = k.replace('*',''); return `${c} ${TOPICS[c].t}`; }).join(' · ') : 'Practice day';
+  let h = `<div class="dhead"><div><span class="status ${sc}">${st}</span><h1 class="lt">${fmt(x.d,{weekday:'long',month:'long',day:'numeric'})}</h1><p class="sub">${esc(sub)}</p></div>
+    <div class="dnav"><button type="button" class="ibtn" data-nav="-1" aria-label="Previous class" ${i===0?'disabled':''}>${SV.left}</button><button type="button" class="btn gray" data-nav="home" ${i===home?'disabled':''}>Today</button><button type="button" class="ibtn" data-nav="1" aria-label="Next class" ${i===DAYS.length-1?'disabled':''}>${SV.right}</button></div></div>`;
+  if (x.event) {
+    const ex = x.kind === 'exam';
+    h += `<div class="card event"><span class="sq ${ex?'exam':'rev'}">${SV[ex?'exam':'rev']}</span><div><h2>${esc(x.event)}</h2><p>${esc(x.note || (ex ? 'Good luck.' : 'Bring your questions.'))}</p></div></div>`;
+    h += respHTML(x, i);
+  } else {
+    h += respHTML(x, i);
+    if (x.warm) h += listSection('Warm-up', 'wu', [x.warm]);
+    if (x.topics) h += `<section><h2 class="sh">Today's topics</h2><div class="topics">${x.topics.map(topicCard).join('')}</div></section>`;
+    const qs = (x.topics || []).filter(k => !k.endsWith('*'));
+    if (qs.length) h += `<section><h2 class="sh">Check your understanding</h2>${quizHTML(qs, dayLbl)}</section>`;
+    if (x.practice) h += listSection('Practice', 'pr', x.practice);
+    h += x.hw ? listSection('Homework', 'hw', x.hw) : `<section><h2 class="sh">Homework</h2><div class="list"><div class="row"><span class="sq hw">${SV.hw}</span><span class="rt">No homework tonight.</span></div></div></section>`;
+    if (x.sup) h += listSection('Supports', 'sp', x.sup);
+  }
+  h += fbHTML(x.event ? `${dayLbl} · ${x.event}` : `${dayLbl} class`, 'Questions or feedback about today?', false);
+  h += `<p class="foot">This page moves to the next class on its own, using your device's date.</p>`;
+  $('dayView').innerHTML = h;
+  renderDays();
+  const b = document.querySelector('.drow.sel'), box = $('days');
+  if (b && box.scrollWidth > box.clientWidth + 4) box.scrollTo({left: b.offsetLeft - box.clientWidth/2 + b.offsetWidth/2, behavior:'smooth'});
+}
+
+function until(ds){
+  const n = Math.round((parse(ds) - parse(today)) / 864e5);
+  return n > 1 ? `${n} days` : n === 1 ? 'Tomorrow' : n === 0 ? 'Today' : 'Done';
+}
+
+function focusHTML(){
+  const rated = CODES.filter(c => getConf(c));
+  if (!rated.length) return `<p class="fine" style="font-size:15px">Rate how confident you feel on each topic below. The topics that matter most on the exam, and that you feel least sure about, will show up here.</p>`;
+  const top = rated.map(c => [c, LVLW[TOPICS[c].lvl] * (6 - getConf(c))]).filter(([c]) => getConf(c) < 5).sort((a,b) => b[1] - a[1]).slice(0,3);
+  if (!top.length) return `<p style="font-size:15px">You rated everything "Could teach it." Try the coding challenges again without hints to prove it.</p>`;
+  return `<div class="list focus" style="box-shadow:none">${top.map(([c]) => `<a class="row" href="${esc(TOPICS[c].rs)}" target="_blank" rel="noopener"><span class="tnum sm">${c}</span><span class="rt"><b style="font-weight:600">${esc(TOPICS[c].t)}</b><br><span class="fine">${TOPICS[c].lvl} exam priority · you said ${CONF[getConf(c)]}</span></span>${SV.chev}</a>`).join('')}</div>`;
+}
+
+function showUnit(){
+  const total = DAYS.length, done = DAYS.filter(d => d.d < today).length;
+  $('unitView').innerHTML = `<div><h1 class="lt">Unit 3: Class Creation</h1><p class="sub">AP Computer Science A · CSAwesome2</p></div>
+    <div class="tiles">
+      <div class="card tile"><p class="tl">Class days done</p><p class="tv">${done}<span> of ${total}</span></p><div class="meter"><i style="width:${Math.round(done/total*100)}%"></i></div></div>
+      <div class="card tile"><p class="tl">Unit 3 test</p><p class="tv">${until('2027-01-20')}</p><p class="ts">Wednesday, Jan 20</p></div>
+      <div class="card tile"><p class="tl">Midterm</p><p class="tv">${until('2027-01-27')}</p><p class="ts">Wednesday, Jan 27</p></div>
+      <div class="card tile"><p class="tl">AP exam weight</p><p class="tv">10–18%</p><p class="ts">of multiple choice, plus FRQ 2</p></div>
+    </div>
+    <section><h2 class="sh">Study focus</h2><div class="card pad" id="focus">${focusHTML()}</div></section>
+    <section><h2 class="sh">Topics</h2><div class="list">${CODES.map(c => { const t = TOPICS[c]; return `<div class="row trow"><span class="tnum sm">${c}</span><div class="tinfo"><a href="${esc(t.rs)}" target="_blank" rel="noopener">${esc(t.t)}</a><span class="chip ${t.lvl.toLowerCase()}">${t.lvl} exam priority</span></div>${confHTML(c)}</div>`; }).join('')}</div></section>
+    <section><h2 class="sh">Schedule</h2><div class="list">${DAYS.map((x,i) => `<button type="button" class="row" data-go="${i}"><span class="dd"><span class="dw">${fmt(x.d,{weekday:'short'})}</span><span class="dn">${md(x.d)}</span></span><span class="rt">${esc(summary(x))}</span>${x.d === today ? '<span class="chip intro">Today</span>' : ''}${SV.chev}</button>`).join('')}</div></section>
+    <p class="foot">Topic numbers follow the AP CSA Course and Exam Description. Unit 3 is 10–18% of the multiple-choice section and is the focus of free-response Question 2 (Class Design). Exam priority shows how directly a topic is tested; High topics are needed for FRQ 2. Confidence ratings are saved on this device only.</p>`;
+}
+
+function setView(v){
+  view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  $('dayView').hidden = v !== 'day';
+  $('unitView').hidden = v !== 'unit';
+  if (v === 'unit') showUnit();
+  try { history.replaceState(null, '', v === 'unit' ? '#unit' : location.pathname + location.search); } catch (e) {}
+  window.scrollTo({top:0});
+}
+
+/* ---------- interaction ---------- */
+function setConf(c, v){
+  store.set('conf:' + c, String(v));
+  document.querySelectorAll(`[data-conf="${c}"]`).forEach(r => { r.value = v; r.style.setProperty('--p', (v-1)*25 + '%'); r.setAttribute('aria-valuetext', CONF[v]); });
+  document.querySelectorAll(`[data-conf-out="${c}"]`).forEach(o => o.textContent = CONF[v]);
+  document.querySelectorAll(`[data-conf-wrap="${c}"]`).forEach(w => w.classList.remove('unset'));
+  const f = $('focus'); if (f) f.innerHTML = focusHTML();
+}
+
+function updateRing(card){
+  const boxes = [...card.querySelectorAll('input[data-ck]')], done = boxes.filter(b => b.checked).length;
+  card.querySelector('.ring').innerHTML = ringSVG(done, boxes.length);
+  requestAnimationFrame(() => {});
+  card.querySelector('[data-ring-txt]').textContent = `${done} of ${boxes.length} done`;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  const vb = t.closest('[data-view]'); if (vb) { setView(vb.dataset.view); return; }
+  const db = t.closest('.drow'); if (db) { if (view !== 'day') setView('day'); showDay(+db.dataset.i); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const go = t.closest('[data-go]'); if (go) { setView('day'); showDay(+go.dataset.go); return; }
+  const nv = t.closest('[data-nav]'); if (nv) { showDay(nv.dataset.nav === 'home' ? home : sel + +nv.dataset.nav); return; }
+  const ty = t.closest('[data-type]');
+  if (ty) { const g = ty.parentElement; g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === ty)); g.parentElement.querySelector('input[name=type]').value = ty.dataset.type; return; }
+  const opt = t.closest('.opt');
+  if (opt) {
+    const box = opt.closest('.q'), [c,qi] = box.dataset.q.split('|'), m = QZ[c].mcq[+qi], oi = +opt.dataset.o;
+    if (box.classList.contains('done')) return;
+    const ex = box.querySelector('.explain'); ex.hidden = false;
+    if (oi === m.a) {
+      opt.classList.add('right'); box.classList.add('done');
+      box.querySelectorAll('.opt').forEach(b => b.disabled = true);
+      ex.className = 'explain ok'; ex.innerHTML = `<b>Correct.</b> ${esc(m.why)}`;
+    } else {
+      opt.classList.add('wrong'); opt.disabled = true;
+      ex.className = 'explain no'; ex.innerHTML = '<b>Not quite.</b> Trace it again and pick another answer.';
+    }
+    return;
+  }
+  const bt = t.closest('[data-act]');
+  if (bt) {
+    const wrap = bt.closest('.chal'), c = wrap.dataset.c, ch = QZ[c].code, ed = wrap.querySelector('textarea'), out = wrap.querySelector('.out'), act = bt.dataset.act;
+    out.hidden = false;
+    if (act === 'check') {
+      const raw = ed.value, src = cleanSrc(raw);
+      const res = [[braces(src), 'Braces { } are balanced'], ...ch.checks.map(k => runCheck(k, raw, src))];
+      const got = res.filter(r => r[0]).length, all = got === res.length;
+      out.innerHTML = `<div class="rh"><span><b>${got} of ${res.length}</b> requirements met</span><span class="fine">${Math.round(got/res.length*100)}%</span></div>
+        <div class="meter${all ? ' done' : ''}"><i style="width:0%"></i></div>
+        <div class="list">${res.map(([ok,l]) => `<div class="row"><span class="ri ${ok?'y':'n'}">${ok ? SV.check : SV.x}</span><span>${esc(l)}<span class="vh">${ok ? ' (met)' : ' (not met)'}</span></span></div>`).join('')}</div>
+        ${all ? '<p class="winmsg">Every requirement met. Now run it on Runestone to test it.</p>' : ''}`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { out.querySelector('.meter i').style.width = Math.round(got/res.length*100) + '%'; }));
+    } else if (act === 'hint') out.innerHTML = `<p><b style="font-weight:600">Hint.</b> ${ch.hint}</p>`;
+    else if (act === 'sol') out.innerHTML = `<p><b style="font-weight:600">One possible solution.</b> Try it yourself first.</p><pre class="code">${esc(ch.sol)}</pre>`;
+    else if (act === 'reset') { ed.value = ch.start; store.set(c, ch.start); out.hidden = true; }
+    else if (act === 'copy') {
+      const fall = () => { ed.focus(); ed.select(); out.innerHTML = '<p>Your code is selected. Press Ctrl+C (or ⌘C) to copy it.</p>'; };
+      try { navigator.clipboard.writeText(ed.value).then(() => { out.innerHTML = '<p>Copied. Paste it into an ActiveCode box on Runestone to run it.</p>'; }, fall); } catch (err) { fall(); }
+    }
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-conf]')) { setConf(t.dataset.conf, +t.value); return; }
+  if (t.matches('[data-fs]')) {
+    const v = +t.value; store.set('fs', v);
+    document.querySelectorAll('[data-fs]').forEach(r => { r.value = v; r.style.setProperty('--p', (v-12)/8*100 + '%'); });
+    document.querySelectorAll('textarea.ed').forEach(ed => ed.style.fontSize = v + 'px');
+    return;
+  }
+  if (t.matches('textarea.ed')) store.set(t.closest('.chal').dataset.c, t.value);
+});
+
+document.addEventListener('change', e => {
+  const cb = e.target.closest('input[data-ck]');
+  if (cb) { store.set('chk:' + cb.dataset.ck, cb.checked ? '1' : '0'); updateRing(cb.closest('.tcard')); }
+});
+
+let escPressed = false;
+document.addEventListener('keydown', e => {
+  const ed = e.target.closest && e.target.closest('textarea.ed');
+  if (ed) {
+    if (e.key === 'Escape') { escPressed = true; return; }
+    if (e.key === 'Tab' && !escPressed && !e.shiftKey) { e.preventDefault(); ed.setRangeText('    ', ed.selectionStart, ed.selectionEnd, 'end'); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const before = ed.value.slice(0, ed.selectionStart), line = before.slice(before.lastIndexOf('\n') + 1);
+      let ind = line.match(/^\s*/)[0]; if (/\{\s*$/.test(line)) ind += '    ';
+      ed.setRangeText('\n' + ind, ed.selectionStart, ed.selectionEnd, 'end');
+      store.set(ed.closest('.chal').dataset.c, ed.value);
+    } else if (e.key === '}') {
+      const s = ed.selectionStart, ls = ed.value.lastIndexOf('\n', s - 1) + 1, pre = ed.value.slice(ls, s);
+      if (/^ {4,}$/.test(pre)) { e.preventDefault(); ed.setRangeText(pre.slice(4) + '}', ls, ed.selectionEnd, 'end'); }
+    }
+    if (e.key !== 'Escape') escPressed = false;
+    return;
+  }
+  if (view !== 'day' || e.target.closest('input,textarea,select')) return;
+  if (e.key === 'ArrowLeft' && sel > 0) showDay(sel - 1);
+  if (e.key === 'ArrowRight' && sel < DAYS.length - 1) showDay(sel + 1);
+});
+
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('form.fb'); if (!f) return;
+  e.preventDefault();
+  const q = n => f.querySelector(`[name=${n}]`);
+  const st = f.querySelector('.fbst'), name = q('name').value.trim(), msg = q('msg').value.trim(), btn = f.querySelector('button[type=submit]');
+  if (!name || !msg) { st.className = 'fbst no'; st.textContent = !name ? 'Add your name first.' : 'Write a message first.'; (!name ? q('name') : q('msg')).focus(); return; }
+  if (!FORM) { st.className = 'fbst no'; st.textContent = "Questions aren't connected yet. Ask your teacher in class."; return; }
+  store.set('name', name);
+  const data = new URLSearchParams();
+  data.set(FORM.name, name); data.set(FORM.msg, msg);
+  if (FORM.topic) data.set(FORM.topic, f.dataset.ctx);
+  if (FORM.type) data.set(FORM.type, q('type').value);
+  btn.disabled = true; st.className = 'fbst'; st.textContent = 'Sending…';
+  try {
+    await fetch(FORM.action, {method:'POST', mode:'no-cors', body:data});
+    st.className = 'fbst ok'; st.textContent = 'Sent. Your teacher will see it.'; q('msg').value = '';
+  } catch (err) {
+    data.set('usp','pp_url');
+    st.className = 'fbst no';
+    st.innerHTML = `Couldn't send from here. <a href="${esc(FORM.view + '?' + data.toString())}" target="_blank" rel="noopener">Open the form instead</a>. Your message is already filled in.`;
+  }
+  btn.disabled = false;
+});
+
+showDay(home);
+if (location.hash === '#unit') setView('unit');
+}
+</script>
+
+</body>
+</html>
